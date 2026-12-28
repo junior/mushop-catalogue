@@ -113,7 +113,7 @@ This starts the whole shop with a small PostgreSQL. It needs `git` on your machi
 the cluster for the products:
 
 ```sh
-kubectl apply -k "https://github.com/junior/mushop-catalogue/deploy/kubernetes/shop?ref=v0.1.0"
+kubectl apply -k "https://github.com/junior/mushop-catalogue/deploy/kubernetes/shop?ref=v0.1.1"
 kubectl -n mushop create secret generic catalogue --from-literal=password="$(openssl rand -hex 24)"
 kubectl -n mushop wait --for=condition=Available deployment --all --timeout=5m
 kubectl -n mushop port-forward service/mushop-api 8080:80
@@ -125,6 +125,9 @@ http://localhost:8080. To change a price:
 ```sh
 kubectl -n mushop exec catalogue-db-0 -- psql -U mushop -c "update products set price = 500 where id = 'MU-301'"
 ```
+
+To update the shop, use the first command again, with the newer version behind `ref=`. Your products stay. Carts, new
+customers and orders are in the memory of mushop-api, and gone afterwards.
 
 `kubectl delete namespace mushop` removes everything, also the products.
 
@@ -185,7 +188,7 @@ most clusters, also on a Mac with Apple silicon. In a cluster, this takes it:
 
 GitHub can do it for you, for both processors. Fork this repository and switch on its workflows under
 "Actions". Then push a tag with the newest version in [CHANGELOG.md](CHANGELOG.md) and a word of yours, like
-`v0.1.0-mine.1`, and the image is `ghcr.io/your-name/mushop-catalogue:0.1.0-mine.1`. It comes only if all
+`v0.1.1-mine.1`, and the image is `ghcr.io/your-name/mushop-catalogue:0.1.1-mine.1`. It comes only if all
 tests pass. If others cannot get it, make it public in its settings on GitHub.
 
 GitHub signs where our image comes from. This checks it:

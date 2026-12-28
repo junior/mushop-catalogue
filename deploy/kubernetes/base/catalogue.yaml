@@ -16,7 +16,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: catalogue
-          image: ghcr.io/junior/mushop-catalogue:0.1.0
+          image: ghcr.io/junior/mushop-catalogue:0.1.1
           env:
             - {name: MUSHOP_DATABASE, value: "postgres://mushop@catalogue-db/mushop"}
             - name: PGPASSWORD
