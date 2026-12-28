@@ -1,0 +1,15 @@
+# The catalogue alone, for a database of yours and a shop that runs in the
+# namespace mushop. Write the address of the database into catalogue.yaml first. If
+# it does not listen on port 5432, network.yaml needs its port, too. The password
+# goes into a Secret:
+#
+#   kubectl -n mushop create secret generic catalogue --from-literal=password=...
+#   kubectl apply -k deploy/kubernetes/base
+#
+# The shop then needs the setting MUSHOP_CATALOGUE=http://catalogue
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mushop
+resources:
+  - catalogue.yaml
+  - network.yaml

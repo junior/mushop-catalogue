@@ -1,0 +1,15 @@
+# Only the catalogue reaches the database, and the database calls nobody.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: catalogue-db
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: catalogue-db}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: catalogue}
+      ports:
+        - {port: postgres}

@@ -1,0 +1,12 @@
+# The shop asks this catalogue for its products, not its own sample.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mushop-api
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          env:
+            - {name: MUSHOP_CATALOGUE, value: http://catalogue}

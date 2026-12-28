@@ -1,0 +1,24 @@
+# The catalogue answers whoever calls it, so only the shop may do it. It can call
+# out only on the ports of its database and of DNS. If something collects its
+# metrics, that needs a rule for the port ops.
+#
+# The network plugin of the cluster has to enforce this, and not every one does.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: catalogue
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: catalogue}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: mushop-api}
+      ports:
+        - {port: http}
+  egress:
+    - ports:
+        - {port: 5432}
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}

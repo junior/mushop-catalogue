@@ -1,0 +1,9 @@
+# A small PostgreSQL for the catalogue, to try it. It has one copy on one volume
+# and makes no backups. For anything that matters, take a database that somebody
+# looks after, and leave this folder out.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mushop
+resources:
+  - postgres.yaml
+  - network.yaml

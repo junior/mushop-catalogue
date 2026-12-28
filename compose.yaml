@@ -1,0 +1,60 @@
+# The whole shop, with this catalogue and its database: docker compose up
+# Then open http://localhost:8080. If that port is taken: PORT=9000 docker compose up
+#
+# This takes the published images. After a change to the program, build yours:
+#   docker compose up --build
+# Into a registry of yours:
+#   REGISTRY=docker.io/you TAG=1.0 docker compose build --push
+name: mushop-catalogue
+
+x-locked: &locked
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  catalogue:
+    <<: *locked
+    image: ${REGISTRY:-ghcr.io/junior}/mushop-catalogue:${TAG:-0.1.0}
+    build: {context: ., args: {VERSION: "${TAG:-dev}"}}
+    environment:
+      MUSHOP_DATABASE: postgres://mushop@db/mushop
+      PGPASSWORD: mushop
+    networks: [parts, database]
+
+  # The products stay when you stop the shop. "docker compose down --volumes"
+  # deletes them, and the next start begins with the sample products again.
+  db:
+    <<: *locked
+    image: postgres:19-alpine
+    user: postgres
+    environment:
+      POSTGRES_USER: mushop
+      POSTGRES_PASSWORD: mushop # only the catalogue can reach the database, so this is no secret
+    volumes: ["products:/var/lib/postgresql"]
+    tmpfs: [/tmp, /var/run/postgresql]
+    networks: [database]
+
+  shop:
+    <<: *locked
+    image: ghcr.io/junior/mushop-api:0.1.0
+    ports: ["127.0.0.1:${PORT:-8080}:8080"] # for this machine only
+    environment:
+      MUSHOP_STOREFRONT: http://storefront:8080
+      MUSHOP_PUBLIC_URL: http://localhost:${PORT:-8080}
+      MUSHOP_CATALOGUE: http://catalogue:8080
+    networks: [default, parts]
+
+  storefront:
+    <<: *locked
+    image: ghcr.io/junior/mushop-storefront:3.2.1
+    tmpfs: [/tmp]
+
+volumes:
+  products:
+
+# The catalogue answers whoever calls it, so only the shop and the database share a
+# network with it. Neither the catalogue nor the database can call anybody outside.
+networks:
+  parts: {internal: true}
+  database: {internal: true}

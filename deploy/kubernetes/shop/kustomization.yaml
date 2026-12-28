@@ -1,0 +1,19 @@
+# The whole shop, with this catalogue and its database, on any cluster with a
+# default StorageClass. For a database of yours, take out ../postgres below, write
+# the address into ../base/catalogue.yaml, and its password into the secret. If it
+# does not listen on port 5432, ../base/network.yaml needs its port, too.
+#
+#   kubectl apply -k deploy/kubernetes/shop
+#   kubectl -n mushop create secret generic catalogue \
+#     --from-literal=password="$(openssl rand -hex 24)"
+#   kubectl -n mushop wait --for=condition=Available deployment --all --timeout=5m
+#   kubectl -n mushop port-forward service/mushop-api 8080:80
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mushop
+resources:
+  - https://github.com/junior/mushop-api/deploy/kubernetes/base?ref=v0.1.0
+  - ../base
+  - ../postgres
+patches:
+  - path: shop.yaml

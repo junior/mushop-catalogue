@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: catalogue-db
+spec:
+  serviceName: catalogue-db
+  selector:
+    matchLabels: {app.kubernetes.io/name: catalogue-db}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: catalogue-db}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70 # postgres in this image
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: postgres
+          image: postgres:19-alpine
+          env:
+            - {name: POSTGRES_USER, value: mushop}
+            - name: POSTGRES_PASSWORD # it counts only at the first start, with an empty volume
+              valueFrom:
+                secretKeyRef: {name: catalogue, key: password}
+          ports:
+            - {name: postgres, containerPort: 5432}
+          readinessProbe:
+            exec: {command: [pg_isready, --host=127.0.0.1, --username=mushop]}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: products, mountPath: /var/lib/postgresql}
+            - {name: run, mountPath: /var/run/postgresql}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: run, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
+  volumeClaimTemplates:
+    - metadata: {name: products}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue-db
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/name: catalogue-db}
+  ports:
+    - {name: postgres, port: 5432, targetPort: postgres}

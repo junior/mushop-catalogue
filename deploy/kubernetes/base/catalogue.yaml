@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogue
+spec:
+  replicas: 2 # it only reads, so there can be as many as you like
+  selector:
+    matchLabels: {app.kubernetes.io/name: catalogue}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: catalogue}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: catalogue
+          image: ghcr.io/junior/mushop-catalogue:0.1.0
+          env:
+            - {name: MUSHOP_DATABASE, value: "postgres://mushop@catalogue-db/mushop"}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: catalogue, key: password}
+            - {name: GOMEMLIMIT, value: 200MiB} # below the limit for memory, so that Go tidies up in time
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: ops, containerPort: 8081} # health and metrics, not in the Service
+          lifecycle:
+            # An old copy goes on answering until the cluster has stopped sending
+            # the shop to it.
+            preStop: {sleep: {seconds: 5}}
+          readinessProbe:
+            httpGet: {path: /readyz, port: ops}
+          livenessProbe:
+            httpGet: {path: /healthz, port: ops}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 256Mi} # enough for 128 pictures of 1 MB at once, for slow readers
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue
+spec:
+  selector: {app.kubernetes.io/name: catalogue}
+  ports:
+    - {name: http, port: 80, targetPort: http}
