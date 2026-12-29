@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+The shop starts with mushop-api 0.1.1 and its storefront 3.2.2: products without a brand no longer make an empty
+line in the filter. The program of the catalogue is the same as in 0.1.0. So if you run it beside a shop that you
+had already, update that shop instead.
+
+Your products stay. Carts, new customers and orders are in the memory of mushop-api. They are gone after the
+update, and everybody is signed out.
+
 ## 0.1.0
 
 The first version, for mushop-api 0.1.0.

@@ -15,7 +15,7 @@ x-locked: &locked
 services:
   catalogue:
     <<: *locked
-    image: ${REGISTRY:-ghcr.io/junior}/mushop-catalogue:${TAG:-0.1.0}
+    image: ${REGISTRY:-ghcr.io/junior}/mushop-catalogue:${TAG:-0.1.1}
     build: {context: ., args: {VERSION: "${TAG:-dev}"}}
     environment:
       MUSHOP_DATABASE: postgres://mushop@db/mushop
@@ -37,7 +37,7 @@ services:
 
   shop:
     <<: *locked
-    image: ghcr.io/junior/mushop-api:0.1.0
+    image: ghcr.io/junior/mushop-api:0.1.1
     ports: ["127.0.0.1:${PORT:-8080}:8080"] # for this machine only
     environment:
       MUSHOP_STOREFRONT: http://storefront:8080
@@ -47,7 +47,7 @@ services:
 
   storefront:
     <<: *locked
-    image: ghcr.io/junior/mushop-storefront:3.2.1
+    image: ghcr.io/junior/mushop-storefront:3.2.2
     tmpfs: [/tmp]
 
 volumes:
