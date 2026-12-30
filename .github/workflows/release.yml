@@ -39,7 +39,12 @@ jobs:
           version=${TAG#v} version=${version%%-*}
           [ "$(grep -m1 '^## ' CHANGELOG.md)" = "## $version" ] || stop "The newest section of CHANGELOG.md is not ## $version."
           # Otherwise a second run of an old release would take "latest" back to it.
-          ! gh release view "$TAG" > /dev/null 2>&1 || stop "There is a release $TAG already."
+          releases=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          ! grep -qxF "$TAG" <<< "$releases" || stop "There is a release $TAG already."
+          if [[ $TAG != *-* ]]; then
+            newest=$(grep -xE 'v[0-9.]+' <<< "$releases"$'\n'"$TAG" | sort -V | tail -n 1)
+            [ "$TAG" = "$newest" ] || stop "There is a newer release already, $newest."
+          fi
       - name: Build and publish
         id: build
         env:
