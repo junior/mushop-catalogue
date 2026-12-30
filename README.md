@@ -174,7 +174,7 @@ After a change to the program, this builds it and starts the shop with it:
 docker compose up --build
 ```
 
-`docker compose pull` brings the published image back.
+`docker compose pull` brings the published image back. On Docker Hub, the same image is `mushop/mushop-catalogue`.
 
 To push the image to a registry of yours, give it a name of yours:
 
@@ -190,6 +190,11 @@ GitHub can do it for you, for both processors. Fork this repository and switch o
 "Actions". Then push a tag with the newest version in [CHANGELOG.md](CHANGELOG.md) and a word of yours, like
 `v0.1.1-mine.1`, and the image is `ghcr.io/your-name/mushop-catalogue:0.1.1-mine.1`. It comes only if all
 tests pass. If others cannot get it, make it public in its settings on GitHub.
+
+For Docker Hub as well, make a public repository `mushop-catalogue` there, and a token that may read and write.
+Then open "Secrets and variables" and "Actions" in the settings of your fork. Add the token as the secret
+`DOCKERHUB_TOKEN`, and your name on Docker Hub as the variable `DOCKERHUB_USERNAME`. For a version that is out
+already, run the workflow "Docker Hub" under "Actions".
 
 GitHub signs where our image comes from. This checks it:
 `gh attestation verify oci://ghcr.io/junior/mushop-catalogue:latest --repo junior/mushop-catalogue`
